@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Cronograma Capilar - SENAC - 2025</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  
+  <style>
+    html,
+    body {
+      height: 100%;
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      background: #fff7fb;
+    }
+
+    #root {
+      flex: 1 0 auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1rem;
+      background-color: #ffceea;
+      color: #000000;
+      font-weight: 500;
+      flex-shrink: 0;
+    }
+
+    button, a {
+      transition: all 0.2s ease-in-out;
+    }
+
+    button:hover, a:hover {
+      transform: scale(1.05);
+    }
+  </style>
+</head>
+
+<body class="antialiased">
+  <div id="root"></div>
+  <footer>
+    <p>©️Desenvolvido por Graziella, Sophia, Manoela - SENAC - 2025</p>
+  </footer>
+
+  <script type="text/babel">
+    const { useState } = React;
+
+    function CronogramaCapilar() {
+      const weekdays = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
+      const hairTypes = [
+        { id: "liso", label: "Liso" },
+        { id: "ondulado", label: "Ondulado" },
+        { id: "cacheado", label: "Cacheado" },
+        { id: "crespo", label: "Crespo" }
+      ];
+      const scalpTypes = ["Normal", "Oleoso", "Seco", "Sensível"];
+      const goals = [
+        { id: "definicao", label: "Definição / Redução de Frizz" },
+        { id: "crescimento", label: "Crescimento Capilar" },
+        { id: "brilho", label: "Mais Brilho e Maciez" },
+        { id: "forca", label: "Força e Resistência" },
+        { id: "queda", label: "Redução de Queda" }
+      ];
+      const chemicalOptions = [
+        { id: "progressiva", label: "Progressiva" },
+        { id: "descoloracao", label: "Descoloração" },
+        { id: "tintura", label: "Tintura" },
+        { id: "botox", label: "Botox Capilar" },
+        { id: "relaxamento", label: "Relaxamento" }
+      ];
+      const scalpProblems = [
+        { id: "caspa", label: "Caspa" },
+        { id: "psoriase", label: "Psoríase" },
+        { id: "coceira", label: "Coceira" }
+      ];
+
+      const [name, setName] = useState("");
+     const [hairType, setHairType] = useState("");
+      const [scalp, setScalp] = useState("Normal");
+      const [goal, setGoal] = useState("");
+      const [selectedDays, setSelectedDays] = useState([]);
+      const [treatmentsPerWeek, setTreatmentsPerWeek] = useState(2);
+      const [weeksToGenerate, setWeeksToGenerate] = useState(4);
+      const [schedule, setSchedule] = useState(null);
+      const [showTips, setShowTips] = useState(false);
+      const [errorMsg, setErrorMsg] = useState("");
+      const [selectedChemicals, setSelectedChemicals] = useState([]);
+      const [selectedProblems, setSelectedProblems] = useState([]);
+
+      const goalTips = {
+        definicao: "Aposte em cremes de pentear e finalizadores anti-frizz. Evite fricção e use touca ou fronha de cetim à noite.",
+        crescimento: "Massageie o couro cabeludo 2-3x por semana e mantenha alimentação rica em proteína e ferro.",
+        brilho: "Use água fria para remover a máscara e finalize com um toque de óleo leve nas pontas.",
+        forca: "Inclua reconstruções a cada 3-4 semanas e evite químicas agressivas.",
+        queda: "Evite puxões e penteados muito presos; use shampoos fortalecedores e tônicos capilares voltados para queda, consulte um profissional se queda intensa."
+      };
+
+      const problemTips = {
+        caspa: "Use shampoos anticaspa 3x na semana, evite lavar o cabelo com água quente, evite ficar com o cabelo úmido, modere no consumo de alimentos gordurosos e evite que produtos oleosos entrem em contato com o couro cabeludo.",
+        psoriase: "Prefira shampoos com Alcatrão, shampoos com Ácido Salicílico, evite coçar, proteja o couro cabeludo do sol e consulte um dermatologista.",
+        coceira: "Shampoos calmantes e massagens suaves ajudam a reduzir a coceira, evite coçar."
+      };
+
+      const hairPriority = {
+        liso: ["Hidratação", "Nutrição", "Reconstrução"],
+        ondulado: ["Hidratação", "Nutrição", "Reconstrução"],
+        cacheado: ["Nutrição", "Hidratação", "Reconstrução"],
+        crespo: ["Nutrição", "Hidratação", "Reconstrução"]
+      };
+
+      const tips = {
+        Hidratação: "💧 Máscaras com aloe vera, pantenol ou glicerina ajudam a repor a água.",
+        Nutrição: "🥥 Óleos vegetais devolvem brilho e nutrição.",
+        Reconstrução: "💪 Máscaras com queratina e colágeno fortalecem os fios."
+      };
+
+      const scalpTips = {
+        Normal: "Mantenha a rotina equilibrada e evite excessos de produtos.",
+        Oleoso: "Prefira shampoos adstringentes suaves e evite aplicar máscaras no couro cabeludo.",
+        Seco: "Use shampoos hidratantes aplicando somente na raíz do cabelo, faça umectação noturna com óleo de coco, ou óleo de abacate.",
+        Sensível: "Use produtos suaves, sem sulfatos e com ingredientes calmantes como camomila."
+      };
+
+      const masksAndOils = {
+        Hidratação: { masks: ["Máscara de Babosa", "Máscara de Pantenol", "Máscara de Glicerina"], oils: ["Óleo de Semente de Uva", "Óleo de Amêndoas"] },
+        Nutrição: { masks: ["Máscara de Manteiga de Karité", "Máscara de Óleo de Coco", "Máscara de Abacate"], oils: ["Óleo de Coco", "Óleo de Rícino"] },
+        Reconstrução: { masks: ["Máscara de Queratina", "Máscara de Colágeno", "Máscara de Creatina"], oils: ["Óleo de Argan"] }
+      };
+
+      const chemicalTips = {
+        progressiva: "Após progressiva, evite reconstruções excessivas nas primeiras semanas. Prefira hidratações e nutrições suaves.",
+        descoloracao: "Cabelos descoloridos exigem reconstruções semanais e muita nutrição com óleos ricos em lipídios.",
+        tintura: "Utilize produtos para cabelos coloridos e evite lavagens com água muito quente.",
+        botox: "Após botox capilar: evite o calor, utilize protetor térmico, invista em hidratações leves e evite excesso de queratina.",
+        relaxamento: "Evite fontes de calor, e evite misturar outras químicas antes de 3 meses."
+      };
+
+      function toggleDay(index) {
+        setSelectedDays(prev => {
+          const newSelection = prev.includes(index)
+            ? prev.filter(d => d !== index)
+            : [...prev, index].sort((a, b) => a - b);
+          for (let d of newSelection) {
+            const nextDay = (d + 1) % 7;
+            if (newSelection.includes(nextDay)) {
+              setErrorMsg("❌ Não é possível escolher dias consecutivos para tratamento!");
+              setTimeout(() => setErrorMsg(""), 3000);
+              return prev;
+            }
+          }
+          return newSelection;
+        });
+      }
+
+      function toggleChemical(id) {
+        setSelectedChemicals(prev => prev.includes(id) ? prev.filter(c => c !== id) : [...prev, id]);
+      }
+
+      function toggleProblem(id) {
+        setSelectedProblems(prev => prev.includes(id) ? prev.filter(p => p !== id) : [...prev, id]);
+      }
+
+      function addDays(date, days) {
+        const d = new Date(date); d.setDate(d.getDate() + days); return d;
+      }
+
+      function formatDate(d) {
+        return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" });
+      }
+
+      function generateSchedule() {
+        if (!hairType) {
+  alert("Selecione o tipo de cabelo.");
+  return;
+}
+        if (!goal) {
+  alert("Selecione o objetivo.");
+  return;
+}
+        if (!selectedDays.length) { alert("Selecione pelo menos um dia da semana."); return; }
+
+        const rotation = hairPriority[hairType];
+        const totalSlots = weeksToGenerate * treatmentsPerWeek;
+
+        const treatments = [];
+        for (let i = 0; i < totalSlots; i++) {
+          treatments.push(rotation[i % rotation.length]);
+        }
+
+        const today = new Date();
+        const candidateDates = [];
+        const totalDays = weeksToGenerate * 7;
+
+        for (let offset = 0; offset < totalDays; offset++) {
+          const d = addDays(today, offset);
+          if (selectedDays.includes(d.getDay())) candidateDates.push(d);
+        }
+
+        let extraOffset = totalDays;
+        while (candidateDates.length < totalSlots) {
+          const d = addDays(today, extraOffset);
+          if (selectedDays.includes(d.getDay())) candidateDates.push(d);
+          extraOffset++;
+        }
+
+        const entries = treatments.map((t, i) => ({ date: candidateDates[i], treatment: t }));
+        setSchedule({ entries, generatedAt: new Date() });
+      }
+
+      return (
+        <div className="min-h-screen bg-gradient-to-br from-pink-50 to-pink-100 p-6">
+          <div className="max-w-4xl mx-auto bg-white/80 rounded-2xl shadow-lg p-6 w-full">
+            <header className="flex flex-col items-center gap-2 mb-10 w-full text-center">
+  <img src="https://img.icons8.com/ios/100/000000/woman-head.png" alt="Logo" className="w-16 h-16 mx-auto" />
+  <h1 className="text-5xl font-extrabold text-pink-600">CRONOGRAMA CAPILAR</h1>
+  <p className="text-lg text-pink-500">A inovação do cronograma capilar</p>
+</header>
+
+
+            <section className="grid grid-cols-1 md:grid-cols-2 gap-12">
+              <div className="space-y-5">
+                <label className="block text-pink-600 font-medium ">Seu nome (opcional)</label>
+                <input value={name} onChange={e => setName(e.target.value)} placeholder="Ex: Maria" className="w-full border rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-pink-300" />
+
+               <label className="block text-pink-600 font-medium mt-3">Tipo de cabelo</label>
+<select
+  value={hairType}
+  onChange={e => setHairType(e.target.value)}
+  className="w-full p-2 rounded-lg border"
+>
+  <option value="">Selecione o tipo de cabelo</option>
+  {hairTypes.map(ht => (
+    <option key={ht.id} value={ht.id}>{ht.label}</option>
+  ))}
+</select>
+
+
+                <label className="block text-pink-600 font-medium mt-3">Couro cabeludo</label>
+                <select value={scalp} onChange={e => setScalp(e.target.value)} className="w-full p-2 rounded-lg border">
+                  {scalpTypes.map(s => <option key={s} value={s}>{s}</option>)}
+                </select>
+
+             <label className="block text-pink-600 font-medium mt-3">Problemas no couro cabeludo (opcional)</label>
+<select
+  value={selectedProblems[0] || ""}
+  onChange={e => {
+    const value = e.target.value;
+    setSelectedProblems(value ? [value] : []);
+  }}
+  className="w-full p-2 rounded-lg border"
+>
+  <option value="">Nenhum problema</option>
+  {scalpProblems.map(p => (
+    <option key={p.id} value={p.id}>{p.label}</option>
+  ))}
+</select>
+
+             <label className="block text-pink-600 font-medium mt-3">Objetivo principal</label>
+<select
+  value={goal}
+  onChange={e => setGoal(e.target.value)}
+  className="w-full p-2 rounded-lg border"
+>
+  <option value="">Selecione seu objetivo</option>
+  {goals.map(g => (
+    <option key={g.id} value={g.id}>{g.label}</option>
+  ))}
+</select>
+<label className="block text-pink-600 font-medium mt-3">Possui química no cabelo?</label>
+<select
+  value={selectedChemicals[0] || ""}
+  onChange={e => {
+    const value = e.target.value;
+    setSelectedChemicals(value ? [value] : []);
+  }}
+  className="w-full p-2 rounded-lg border"
+>
+  <option value="">Nenhuma</option>
+  {chemicalOptions.map(c => (
+    <option key={c.id} value={c.id}>{c.label}</option>
+  ))}
+</select>
+
+              </div>
+
+              <div className="space-y-3">
+                <label className="block text-pink-600 font-medium">Tratamentos por semana</label>
+                <input type="range" min={1} max={3} value={treatmentsPerWeek} onChange={e => setTreatmentsPerWeek(Number(e.target.value))} />
+                <div className="text-sm text-pink-500 ">{treatmentsPerWeek} vez(es) por semana</div>
+
+                <label className="block text-pink-600 font-medium mt-3">Dias da semana disponíveis</label>
+                {errorMsg && (
+                  <div className="mt-2 p-2 bg-red-50 border border-red-200 text-red-700 rounded text-sm">
+                    {errorMsg}
+                  </div>
+                )}
+                <div className="grid grid-cols-4 gap-2 mt-2">
+                  {weekdays.map((d, i) => (<label key={d} className={`p-2 rounded-lg border text-center cursor-pointer ${selectedDays.includes(i) ? "bg-pink-500 text-white" : "bg-white text-pink-600"}`}>
+                    <input className="sr-only" type="checkbox" checked={selectedDays.includes(i)} onChange={() => toggleDay(i)} />
+                    <div className="text-xs font-bold text-600">{d}</div>
+
+                  </label>))}
+                </div>
+
+                <label className="block text-pink-600 font-medium">Semanas a serem geradas</label>
+                <input
+                  type="number"
+                  min={1}
+                  max={12}
+                  step={1}
+                  value={weeksToGenerate}
+                  onChange={e => {
+                    const val = e.target.value === '' ? '' : Math.max(1, Math.min(12, Number(e.target.value)));
+                    setWeeksToGenerate(val);
+                  }}
+                  onBlur={() => {
+                    if (!weeksToGenerate || weeksToGenerate < 1) setWeeksToGenerate(1);
+                  }}
+                  className="w-24 p-1 rounded-lg border text-center"
+                  inputMode="numeric"
+                />
+
+                <div className="flex gap-2 mt-4">
+                  <button onClick={generateSchedule} className="px-4 py-2 rounded-lg bg-pink-600 text-white font-semibold">Gerar cronograma</button>
+                  <button onClick={() => { setSelectedDays([1, 3, 5]); setTreatmentsPerWeek(2); setWeeksToGenerate(4); setSchedule(null); setSelectedChemicals([]); setSelectedProblems([]); }} className="px-4 py-2 rounded-lg border border-pink-300 text-pink-600">Resetar</button>
+                </div>
+              </div>
+            </section>
+
+            <section className="mt-6">
+              {schedule ? (
+                <div>
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-lg font-bold text-pink-700">
+                      {name ? `Seu cronograma, ${name}` : "Seu cronograma"}</h2>
+                    <button onClick={() => setShowTips(!showTips)} className="px-3 py-1 rounded bg-pink-600 text-white">{showTips ? "Ocultar dicas" : "Mostrar dicas"}</button>
+                  </div>
+                  <p className="text-sm text-pink-500">Gerado em: {formatDate(schedule.generatedAt)}</p>
+
+                  <div className="mt-3 grid gap-2">
+                    {schedule.entries.map((e, i) => {
+                      const treatmentDateStr = e.date.toISOString().split('T')[0];
+                    
+const d = new Date(e.date);
+const ymd = `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
+const calendarUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(e.treatment)}&dates=${ymd}/${ymd}&details=${encodeURIComponent('Tratamento capilar Cronos')}`;
+
+
+                      return (
+                        <div key={i} className="p-3 rounded-lg border bg-white">
+                          <div className="flex justify-between items-center">
+                            <div>
+                              <div className="text-sm text-pink-500">{weekdays[e.date.getDay()]}, {formatDate(e.date)}</div>
+                             <div className="text-base md:text-lg font-bold text-pink-700">{e.treatment}</div>
+                            </div>
+                            <div className="flex gap-2 items-center">
+                              <div className="text-sm text-pink-500">{hairType.toUpperCase()}</div>
+                              <a href={calendarUrl} target="_blank" rel="noopener noreferrer" className="px-2 py-1 rounded bg-pink-600 hover:bg-pink-700 text-white text-xs">📅 Adicionar lembrete</a>
+
+                            </div>
+                          </div>
+                          {showTips && (
+                            <div className="mt-2 text-sm text-black-600 font-medium">
+                              <p>{tips[e.treatment]}</p>
+                              <p className="mt-2 text-pink-700 font-medium">Máscaras: {masksAndOils[e.treatment].masks.join(", ")}</p>
+                              <p className="mt-2 text-pink-700 font-medium">Óleos: {masksAndOils[e.treatment].oils.join(", ")}</p>
+                              <p className="mt-2 text-blue-600 font-medium">💡 Couro cabeludo ({scalp}): {scalpTips[scalp]}</p>
+                              {selectedProblems.length > 0 && (
+                                <div className="mt-1 text-red-600 font-medium">
+                                  {selectedProblems.map(p => <p key={p}>⚠️ {scalpProblems.find(sp => sp.id === p).label}: {problemTips[p]}</p>)}
+                                </div>
+                              )}
+                              <p className="mt-2 text-green-600 font-medium">🎯 Objetivo: {goalTips[goal]}</p>
+                              {selectedChemicals.length > 0 && (
+                                <div className="mt-2 text-purple-600 font-medium">
+                                  {selectedChemicals.map(c => <p key={c}>🧪 Química ({c}): {chemicalTips[c]}</p>)}
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      )
+                    })}
+                  </div>
+                </div>
+              ) : (
+                <p className="mt-6 text-center text-pink-500 font-bold">
+  Nenhum cronograma gerado ainda
+</p>
+
+              )}
+            </section>
+          </div>
+        </div>
+      );
+    }
+    ReactDOM.createRoot(document.getElementById("root")).render(<CronogramaCapilar />);
+  </script>
+</body>
+</html>
